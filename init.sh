@@ -56,14 +56,14 @@ PACMAN_PKGS=(
     ttf-jetbrains-mono-nerd noto-fonts noto-fonts-emoji papirus-icon-theme
     # Login screen & bluetooth
     ly bluez bluez-utils blueman
+    # Wallpaper palette + node version manager (sourced by .zshrc)
+    matugen nvm
     # Misc
     polkit-gnome
 )
 
 AUR_PKGS=(
-    matugen   # Material You palette from wallpaper
     wlogout   # waybar power button
-    nvm       # sourced by .zshrc
     python-pywalfox  # live firefox colors from wallpaper (+ Pywalfox addon)
     zen-browser-bin  # firefox-based, workspaces + split view
 )
@@ -71,17 +71,20 @@ AUR_PKGS=(
 info "Installing pacman packages..."
 pacman -Syu --needed --noconfirm "${PACMAN_PKGS[@]}"
 
-if ! command -v yay &>/dev/null && ! command -v paru &>/dev/null; then
-    info "Installing yay..."
-    tmp="$(as_user mktemp -d)"
-    as_user git clone --depth 1 https://aur.archlinux.org/yay-bin.git "$tmp/yay-bin"
-    (cd "$tmp/yay-bin" && as_user makepkg -si --noconfirm)
-    rm -rf "$tmp"
-fi
-AUR_HELPER="$(command -v yay || command -v paru)"
-
-info "Installing AUR packages via $(basename "$AUR_HELPER")..."
-as_user "$AUR_HELPER" -S --needed --noconfirm "${AUR_PKGS[@]}"
+# AUR is best-effort: a broken AUR package must not stop the shell/config setup below
+install_aur() {
+    if ! command -v yay &>/dev/null && ! command -v paru &>/dev/null; then
+        info "Installing yay..."
+        local tmp; tmp="$(as_user mktemp -d)"
+        as_user git clone --depth 1 https://aur.archlinux.org/yay-bin.git "$tmp/yay-bin" &&
+            (cd "$tmp/yay-bin" && as_user makepkg -si --noconfirm)
+        rm -rf "$tmp"
+    fi
+    local helper; helper="$(command -v yay || command -v paru)" || return 1
+    info "Installing AUR packages via $(basename "$helper")..."
+    as_user "$helper" -S --needed --noconfirm "${AUR_PKGS[@]}"
+}
+install_aur || warn "AUR install failed - rerun later: yay -S ${AUR_PKGS[*]}"
 
 install -m 755 "$DOTFILES/scripts/tmux-sessionizer" /usr/local/bin/tmux-sessionizer
 
