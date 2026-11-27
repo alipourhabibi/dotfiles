@@ -17,6 +17,7 @@
         "cpu",
         "memory",
         "custom/storage-root",
+        "custom/storage-home",
         "network",
         "pulseaudio",
         "battery",
@@ -72,6 +73,13 @@
         "return-type": "json",
         "interval": 60,
         "exec": "~/.config/waybar/modules/storage-root.sh"
+    },
+
+    "custom/storage-home": {
+        "format": "󰋜 {}",
+        "return-type": "json",
+        "interval": 60,
+        "exec": "~/.config/waybar/modules/storage-root.sh /home"
     },
 
     "cpu": {

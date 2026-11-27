@@ -82,6 +82,7 @@ window#waybar.hidden {
 #cpu,
 #memory,
 #custom-storage-root,
+#custom-storage-home,
 #custom-dnd,
 #custom-nightlight,
 #network,
@@ -94,6 +95,7 @@ window#waybar.hidden {
 #cpu          { color: #b1cbcf; }
 #memory       { color: #b9c6ea; }
 #custom-storage-root { color: #cde7ec; }
+#custom-storage-home { color: #cde7ec; }
 #network      { color: #d9e2ff; }
 #pulseaudio   { color: #bfc8ca; }
 #battery      { color: #b9c6ea; }

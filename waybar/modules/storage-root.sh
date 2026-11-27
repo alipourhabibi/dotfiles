@@ -1,6 +1,6 @@
 #!/bin/bash
 
-mount="/"
+mount="${1:-/}"
 warning=20
 critical=10
 

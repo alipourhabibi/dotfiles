@@ -124,7 +124,11 @@ chsh -s /usr/bin/zsh "$U"
 # ---------------------------------------------------------------- tmux / nvim
 [[ -d "$H/.tmux/plugins/tpm" ]] || as_user git clone --depth 1 https://github.com/tmux-plugins/tpm "$H/.tmux/plugins/tpm"
 as_user cp "$DOTFILES/.zshrc" "$DOTFILES/.tmux.conf" "$H/"
-as_user "$H/.tmux/plugins/tpm/bin/install_plugins" || warn "tmux plugins failed - press prefix+I inside tmux"
+# install_plugins needs a running server to read tmux.conf; use a throwaway one
+as_user tmux -L tpminit new-session -d -s init &&
+    as_user tmux -L tpminit run-shell "$H/.tmux/plugins/tpm/bin/install_plugins" ||
+    warn "tmux plugins failed - press prefix+I inside tmux"
+as_user tmux -L tpminit kill-server 2>/dev/null || true
 
 info "Installing nvim plugins..."
 as_user nvim --headless "+Lazy! restore" +qa || warn "nvim plugin install failed - open nvim and run :Lazy"
