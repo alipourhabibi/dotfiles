@@ -54,6 +54,8 @@ PACMAN_PKGS=(
     xdg-desktop-portal xdg-desktop-portal-gnome
     # Fonts & icons
     ttf-jetbrains-mono-nerd noto-fonts noto-fonts-emoji papirus-icon-theme
+    # Login screen & bluetooth
+    ly bluez bluez-utils blueman
     # Misc
     polkit-gnome
 )
@@ -129,7 +131,10 @@ as_user cp "$DOTFILES/.gitconfig" "$H/.gitconfig"
 
 # ---------------------------------------------------------------- system
 info "Enabling services & dark mode..."
-systemctl enable --now NetworkManager
+systemctl enable --now NetworkManager bluetooth
+# ly login screen on tty2 (replaces the plain getty there); starts on next boot
+systemctl disable getty@tty2.service 2>/dev/null || true
+systemctl enable ly@tty2.service 2>/dev/null || systemctl enable ly.service
 as_user dbus-run-session gsettings set org.gnome.desktop.interface color-scheme prefer-dark 2>/dev/null || true
 as_user dbus-run-session gsettings set org.gnome.desktop.interface gtk-theme   Adwaita-dark 2>/dev/null || true
 as_user dbus-run-session gsettings set org.gnome.desktop.interface icon-theme  Papirus-Dark 2>/dev/null || true
@@ -138,6 +143,6 @@ sensors-detect --auto >/dev/null 2>&1 || true
 echo ""
 info "Done! Next steps:"
 echo "  1. Add your ssh key (~/.ssh) - .gitconfig pulls/pushes github/gitlab over ssh"
-echo "  2. Log out, then start niri from a tty:  niri-session"
+echo "  2. Reboot: ly login screen appears, pick niri, log in"
 echo "  3. Pick wallpaper + apply palette:  Mod+Shift+W"
 echo "  4. Firefox: install the Pywalfox addon (addons.mozilla.org/firefox/addon/pywalfox), click Fetch Pywal colors"
