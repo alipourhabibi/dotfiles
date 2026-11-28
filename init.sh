@@ -69,6 +69,9 @@ AUR_PKGS=(
 )
 
 info "Installing pacman packages..."
+# pipewire-pulse replaces pulseaudio; --noconfirm answers "No" to the conflict prompt and aborts
+mapfile -t PULSE < <(pacman -Qq | grep -E '^pulseaudio(-|$)' || true)
+[[ ${#PULSE[@]} -eq 0 ]] || pacman -Rdd --noconfirm "${PULSE[@]}"
 pacman -Syu --needed --noconfirm "${PACMAN_PKGS[@]}"
 
 # AUR is best-effort: a broken AUR package must not stop the shell/config setup below
