@@ -55,7 +55,7 @@ PACMAN_PKGS=(
     # Fonts & icons
     ttf-jetbrains-mono-nerd noto-fonts noto-fonts-emoji papirus-icon-theme
     # Login screen & bluetooth
-    ly bluez bluez-utils blueman
+    ly terminus-font bluez bluez-utils blueman
     # Wallpaper palette + node version manager (sourced by .zshrc)
     matugen nvm
     # Misc
@@ -145,6 +145,7 @@ systemctl enable --now NetworkManager bluetooth
 # ly login screen on tty2 (replaces the plain getty there); starts on next boot
 systemctl disable getty@tty2.service 2>/dev/null || true
 systemctl enable ly@tty2.service 2>/dev/null || systemctl enable ly.service
+"$DOTFILES/ly.sh"
 as_user dbus-run-session gsettings set org.gnome.desktop.interface color-scheme prefer-dark 2>/dev/null || true
 as_user dbus-run-session gsettings set org.gnome.desktop.interface gtk-theme   Adwaita-dark 2>/dev/null || true
 as_user dbus-run-session gsettings set org.gnome.desktop.interface icon-theme  Papirus-Dark 2>/dev/null || true

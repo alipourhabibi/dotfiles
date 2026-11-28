@@ -115,8 +115,6 @@
     },
 
     "battery": {
-        "bat": "BAT0",
-        "adapter": "AC",
         "full-at": 98,
         "states": {
             "warning": 20,

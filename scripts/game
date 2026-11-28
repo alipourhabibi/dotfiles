@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# game - run windows games with proton, one prefix per game in ~/Games/prefixes
+#
+# game new <name>                 create a prefix
+# game run <name> <exe> [args]    run an exe in the prefix (installer or game)
+# game cfg <name>                 winecfg
+# game tricks <name> <verbs...>   winetricks, e.g. game tricks foo vcrun2022 dxvk
+# game cd <name>                  print the prefix's C: drive (cd "$(game cd foo)")
+# game ls                         list prefixes
+# game rm <name>                  delete a prefix
+#
+# env: PROTONPATH (default GE-Proton, downloaded on first use)
+#      NOGPU=1 to skip prime-run, MANGOHUD=1 for the overlay
+
+GAMES_DIR="${GAMES_DIR:-$HOME/Games}"
+PREFIXES="$GAMES_DIR/prefixes"
+export PROTONPATH="${PROTONPATH:-GE-Proton}"
+
+usage() { sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
+
+cmd="$1"; name="$2"
+[[ -n "$cmd" ]] || usage
+[[ "$cmd" == ls || -n "$name" ]] || usage
+prefix="$PREFIXES/$name"
+
+need_prefix() {
+    [[ -d "$prefix" ]] || { echo "no prefix '$name' - create it: game new $name"; exit 1; }
+}
+
+umu() {
+    WINEPREFIX="$prefix" GAMEID="umu-$name" umu-run "$@"
+}
+
+# nvidia gpu + gamemode, only for actually running things
+play() {
+    local wrap=(gamemoderun)
+    [[ -n "$NOGPU" ]] || wrap=(prime-run "${wrap[@]}")
+    WINEPREFIX="$prefix" GAMEID="umu-$name" "${wrap[@]}" umu-run "$@"
+}
+
+case "$cmd" in
+new)
+    [[ -d "$prefix" ]] && { echo "'$name' already exists"; exit 1; }
+    mkdir -p "$prefix"
+    umu wineboot -u
+    echo "created $prefix"
+    ;;
+run)
+    need_prefix
+    exe="$3"; [[ -n "$exe" ]] || usage
+    exe="$(realpath "$exe")"
+    shift 3
+    cd "$(dirname "$exe")" && play "$exe" "$@"
+    ;;
+cfg)    need_prefix; umu winecfg ;;
+tricks) need_prefix; shift 2; umu winetricks "$@" ;;
+cd)     need_prefix; echo "$prefix/drive_c" ;;
+ls)     ls -1 "$PREFIXES" 2>/dev/null ;;
+rm)
+    need_prefix
+    read -rp "delete $prefix? [y/N] " ans
+    [[ "$ans" =~ ^[Yy]$ ]] && rm -rf "$prefix"
+    ;;
+*) usage ;;
+esac
